@@ -1,0 +1,17 @@
+name: Plan Gate
+on:
+  pull_request:
+    branches: [ develop ]
+    types: [ opened, edited, synchronize, reopened ]
+jobs:
+  require-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Goal must be filled in
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! printf '%s' "$BODY" | grep -qE '\*\*Goal:\*\*[[:space:]]*[^[:space:]]'; then
+            echo "Заповніть Goal в описі PR"
+            exit 1
+          fi
